@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAQ Chatbox</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f2f4f8;
+        }
+
+        .chatbox {
+            width: 380px;
+            max-width: 95%;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .header {
+            background: #4a6cf7;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .messages {
+            height: 350px;
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .message {
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            max-width: 85%;
+        }
+
+        .bot {
+            background: #e9edf7;
+        }
+
+        .user {
+            background: #4a6cf7;
+            color: white;
+            margin-left: auto;
+        }
+
+        .questions {
+            padding: 10px 15px;
+            border-top: 1px solid #ddd;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border: none;
+            border-radius: 8px;
+            background: #f0f2f5;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #dfe5ff;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="chatbox">
+
+    <div class="header">
+        <h2>FAQ Chatbox</h2>
+        <p>How can I help you?</p>
+    </div>
+
+    <div class="messages" id="messages">
+        <div class="message bot">
+            Hello! 👋 Please select a question below.
+        </div>
+    </div>
+
+    <div class="questions">
+        <button onclick="askQuestion('What is this website?')">
+            What is this website?
+        </button>
+
+        <button onclick="askQuestion('How can I contact you?')">
+            How can I contact you?
+        </button>
+
+        <button onclick="askQuestion('What services do you provide?')">
+            What services do you provide?
+        </button>
+
+        <button onclick="askQuestion('Thank you')">
+            Thank you
+        </button>
+    </div>
+
+</div>
+
+<script>
+    function askQuestion(question) {
+
+        const messages = document.getElementById("messages");
+
+        const userMessage = document.createElement("div");
+        userMessage.className = "message user";
+        userMessage.textContent = question;
+        messages.appendChild(userMessage);
+
+        fetch("/ask", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                question: question
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+
+            const botMessage = document.createElement("div");
+            botMessage.className = "message bot";
+            botMessage.textContent = data.answer;
+
+            messages.appendChild(botMessage);
+            messages.scrollTop = messages.scrollHeight;
+        });
+    }
+</script>
+
+</body>
+  </html>
