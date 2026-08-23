@@ -1,0 +1,39 @@
+from flask import Flask, render_template, request, jsonify
+
+app = Flask(__name__)
+
+faq = {
+    "what is this website?":
+        "This is an FAQ Chatbox that answers frequently asked questions.",
+
+    "how can i contact you?":
+        "You can contact us through the contact section or email.",
+
+    "what services do you provide?":
+        "We provide information and assistance through our FAQ Chatbox.",
+
+    "thank you":
+        "You're welcome! 😊"
+}
+
+
+@app.route("/")
+def home():
+    return render_template("index.html")
+
+
+@app.route("/ask", methods=["POST"])
+def ask():
+    data = request.get_json()
+    question = data.get("question", "").lower().strip()
+
+    answer = faq.get(
+        question,
+        "Sorry, I don't have an answer for that question."
+    )
+
+    return jsonify({"answer": answer})
+
+
+if __name__ == "__main__":
+    app.run(debug=True)
